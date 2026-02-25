@@ -1,0 +1,227 @@
+
+if you we test in you local machine this is demo database 
+
+
+-- Creating the customer_data database if it does not exist
+
+
+
+
+CREATE DATABASE IF NOT EXISTS customer_data;
+
+-- Selecting the customer_data database for subsequent operations
+USE customer_data;
+
+-- Dropping the customers table if it exists to ensure a clean schema
+DROP TABLE IF EXISTS customers;
+
+-- Creating the customers table with the specified schema
+CREATE TABLE customers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(255) DEFAULT 'Unknown',
+    last_name VARCHAR(255) DEFAULT 'Unknown',
+    age INT NULL,
+    sex VARCHAR(255) NULL,
+    address_main VARCHAR(255) NULL,
+    address_city VARCHAR(255) NULL,
+    address_postcode VARCHAR(20) NULL,
+    insurance_start_date VARCHAR(255) NULL,
+    insurance_end_date VARCHAR(255) NULL,
+    monthly_payment_amount FLOAT NULL,
+    payment_frequency VARCHAR(255) NULL,
+    vehicle_make VARCHAR(255) NULL,
+    vehicle_model VARCHAR(255) NULL,
+    vehicle_year INT NULL,
+    salary FLOAT NULL,
+    pension FLOAT NULL,
+    retired TINYINT(1) NULL,
+    dependants INT NULL,
+    marital_status VARCHAR(255) NULL,
+    company VARCHAR(255) NULL,
+    commute_distance FLOAT NULL,
+    source_type VARCHAR(255) NULL
+);
+
+-- Deleting any existing data to ensure a clean table
+DELETE FROM customers;
+
+-- Inserting sample data to verify table functionality
+INSERT INTO customers (
+    first_name, last_name, age, sex, address_main, address_city, address_postcode,
+    insurance_start_date, insurance_end_date, monthly_payment_amount, payment_frequency,
+    vehicle_make, vehicle_model, vehicle_year, salary, pension, retired, dependants,
+    marital_status, company, commute_distance, source_type
+) VALUES
+    ('John', 'Doe', 35, 'M', '123 Main St', 'London', 'SW1A 1AA', 
+     '2023-01-01', '2024-01-01', 50.0, 'Monthly', 'Toyota', 'Corolla', 2019, 
+     50000.0, NULL, 0, 2, 'Married', 'Acme Corp', 10.5, 'xml, json'),
+    ('Jane', 'Smith', 28, 'F', NULL, NULL, NULL, 
+     NULL, NULL, NULL, NULL, 'Honda', 'Civic', 2020, 
+     NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'csv'),
+    ('Ms Cox', 'Unknown', NULL, NULL, NULL, NULL, NULL, 
+     NULL, NULL, NULL, NULL, NULL, NULL, NULL, 
+     NULL, 2500.375, NULL, NULL, NULL, NULL, NULL, 'txt');
+
+-- Verifying the inserted data
+SELECT * FROM customers;
+
+
+
+
+-- Setting up a secure MySQL database for customer data with encryption
+-- This script creates the customer_data database, defines the customers table,
+-- implements column-level encryption for sensitive data, and inserts sample data.
+
+-- Creating the customer_data database if it does not exist
+CREATE DATABASE IF NOT EXISTS customer_data;
+
+-- Selecting the customer_data database for subsequent operations
+USE customer_data;
+
+-- Dropping the customers table if it exists to ensure a clean schema
+DROP TABLE IF EXISTS customers;
+
+-- Creating the customers table with encrypted columns for sensitive data
+-- Sensitive fields (e.g., first_name, last_name, address) are stored as VARBINARY
+-- to hold AES-encrypted data
+CREATE TABLE customers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARBINARY(255) DEFAULT NULL, -- Encrypted first name
+    last_name VARBINARY(255) DEFAULT NULL,  -- Encrypted last name
+    age INT NULL,
+    sex VARCHAR(255) NULL,
+    address_main VARBINARY(255) NULL,       -- Encrypted main address
+    address_city VARBINARY(255) NULL,       -- Encrypted city
+    address_postcode VARBINARY(20) NULL,    -- Encrypted postcode
+    insurance_start_date VARCHAR(255) NULL,
+    insurance_end_date VARCHAR(255) NULL,
+    monthly_payment_amount FLOAT NULL,
+    payment_frequency VARCHAR(255) NULL,
+    vehicle_make VARCHAR(255) NULL,
+    vehicle_model VARCHAR(255) NULL,
+    vehicle_year INT NULL,
+    salary VARBINARY(255) NULL,             -- Encrypted salary
+    pension VARBINARY(255) NULL,            -- Encrypted pension
+    retired TINYINT(1) NULL,
+    dependants INT NULL,
+    marital_status VARCHAR(255) NULL,
+    company VARCHAR(255) NULL,
+    commute_distance FLOAT NULL,
+    source_type VARCHAR(255) NULL
+);
+
+-- Deleting any existing data to ensure a clean table (redundant after DROP, but included for safety)
+DELETE FROM customers;
+
+-- Defining an encryption key for AES_ENCRYPT and AES_DECRYPT
+-- In production, store this securely (e.g., in a key management system)
+SET @encryption_key = 'secure_key_1234567890'; -- Replace with a strong, unique key
+
+-- Inserting sample data with encrypted sensitive fields
+-- Using AES_ENCRYPT to encrypt first_name, last_name, address_main, address_city, address_postcode, salary, and pension
+INSERT INTO customers (
+    first_name, last_name, age, sex, address_main, address_city, address_postcode,
+    insurance_start_date, insurance_end_date, monthly_payment_amount, payment_frequency,
+    vehicle_make, vehicle_model, vehicle_year, salary, pension, retired, dependants,
+    marital_status, company, commute_distance, source_type
+) VALUES
+    (
+        AES_ENCRYPT('John', @encryption_key),
+        AES_ENCRYPT('Doe', @encryption_key),
+        35,
+        'M',
+        AES_ENCRYPT('123 Main St', @encryption_key),
+        AES_ENCRYPT('London', @encryption_key),
+        AES_ENCRYPT('SW1A 1AA', @encryption_key),
+        '2023-01-01',
+        '2024-01-01',
+        50.0,
+        'Monthly',
+        'Toyota',
+        'Corolla',
+        2019,
+        AES_ENCRYPT('50000.0', @encryption_key),
+        NULL,
+        0,
+        2,
+        'Married',
+        'Acme Corp',
+        10.5,
+        'xml, json'
+    ),
+    (
+        AES_ENCRYPT('Jane', @encryption_key),
+        AES_ENCRYPT('Smith', @encryption_key),
+        28,
+        'F',
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        'Honda',
+        'Civic',
+        2020,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        'csv'
+    ),
+    (
+        AES_ENCRYPT('Ms Cox', @encryption_key),
+        AES_ENCRYPT('Unknown', @encryption_key),
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        AES_ENCRYPT('2500.375', @encryption_key),
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        'txt'
+    );
+
+-- Verifying the inserted data (decrypted for readability)
+-- Using AES_DECRYPT to display encrypted fields in plain text
+SELECT 
+    id,
+    AES_DECRYPT(first_name, @encryption_key) AS first_name,
+    AES_DECRYPT(last_name, @encryption_key) AS last_name,
+    age,
+    sex,
+    AES_DECRYPT(address_main, @encryption_key) AS address_main,
+    AES_DECRYPT(address_city, @encryption_key) AS address_city,
+    AES_DECRYPT(address_postcode, @encryption_key) AS address_postcode,
+    insurance_start_date,
+    insurance_end_date,
+    monthly_payment_amount,
+    payment_frequency,
+    vehicle_make,
+    vehicle_model,
+    vehicle_year,
+    AES_DECRYPT(salary, @encryption_key) AS salary,
+    AES_DECRYPT(pension, @encryption_key) AS pension,
+    retired,
+    dependants,
+    marital_status,
+    company,
+    commute_distance,
+    source_type
+FROM customers;
